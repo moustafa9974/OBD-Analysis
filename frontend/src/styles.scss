@@ -1,0 +1,75 @@
+@import url('https://fonts.googleapis.com/icon?family=Material+Icons');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --color-bg: #f6f3eb;
+  --color-bg-strong: #fffaf2;
+  --color-surface: rgba(255, 252, 247, 0.88);
+  --color-surface-strong: #ffffff;
+  --color-border: rgba(29, 54, 46, 0.12);
+  --color-ink: #1d362e;
+  --color-muted: #64706a;
+  --color-accent: #ba6238;
+  --color-accent-deep: #934321;
+  --color-accent-soft: #f1d0bc;
+  --color-success: #2f6b52;
+  --shadow-soft: 0 14px 32px rgba(44, 46, 41, 0.12);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: 'Manrope', sans-serif;
+  background:
+    radial-gradient(circle at top left, rgba(186, 98, 56, 0.18), transparent 24%),
+    radial-gradient(circle at top right, rgba(47, 107, 82, 0.14), transparent 20%),
+    linear-gradient(180deg, #fcf7f0 0%, var(--color-bg) 58%, #f1eee5 100%);
+  color: var(--color-ink);
+}
+
+a { text-decoration: none; color: inherit; }
+
+.spacer { flex: 1 1 auto; }
+
+.action-button,
+.secondary-button,
+.ghost-button {
+  border-radius: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em;
+}
+
+.action-button {
+  background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-deep) 100%) !important;
+  color: #fff8f3 !important;
+  box-shadow: 0 12px 24px rgba(148, 67, 33, 0.26);
+}
+
+.action-button:hover {
+  filter: brightness(1.02);
+}
+
+.secondary-button {
+  background: rgba(29, 54, 46, 0.08) !important;
+  color: var(--color-ink) !important;
+}
+
+.ghost-button {
+  border: 1px solid var(--color-border) !important;
+  background: rgba(255, 255, 255, 0.45) !important;
+  color: var(--color-ink) !important;
+}
+
+.surface-card {
+  border: 1px solid var(--color-border);
+  border-radius: 28px !important;
+  background: var(--color-surface) !important;
+  box-shadow: var(--shadow-soft) !important;
+  backdrop-filter: blur(8px);
+}
+

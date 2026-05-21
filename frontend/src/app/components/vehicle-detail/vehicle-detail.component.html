@@ -1,0 +1,226 @@
+<div class="detail-container" *ngIf="vehicle">
+
+  <!-- Header -->
+  <div class="detail-header">
+    <button mat-icon-button routerLink="/vehicles">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div>
+      <h2>{{ vehicle.year }} {{ vehicle.make }} {{ vehicle.model }}</h2>
+      <p class="sub">{{ vehicle.plate }} &bull; Policy: {{ vehicle.policy_number }} &bull; Owner: {{ vehicle.owner_name }}</p>
+    </div>
+    <span class="spacer"></span>
+    <!-- CSV Upload -->
+    <button mat-stroked-button color="primary" (click)="csvInput.click()" [disabled]="csvUploading">
+      <mat-icon>upload_file</mat-icon>
+      {{ csvUploading ? 'Uploading…' : 'Upload OBD CSV' }}
+    </button>
+    <input #csvInput type="file" accept=".csv" hidden (change)="onCsvSelected($event)">
+    <!-- AI Analysis -->
+    <button mat-stroked-button color="accent" (click)="toggleAiPanel()">
+      <mat-icon>psychology</mat-icon> AI Analysis
+    </button>
+    <button mat-stroked-button color="warn" (click)="deleteVehicle()">
+      <mat-icon>delete</mat-icon> Remove
+    </button>
+  </div>
+
+  <!-- CSV status messages -->
+  <div class="csv-alert csv-success" *ngIf="csvSuccess">
+    <mat-icon>check_circle</mat-icon> {{ csvSuccess }}
+  </div>
+  <div class="csv-alert csv-error" *ngIf="csvError">
+    <mat-icon>error</mat-icon> {{ csvError }}
+  </div>
+
+  <!-- AI Analysis panel -->
+  <mat-card class="ai-panel" *ngIf="showAiPanel">
+    <mat-card-header>
+      <mat-card-title><mat-icon>psychology</mat-icon> AI Vehicle Analysis</mat-card-title>
+      <mat-card-subtitle>Powered by GitHub Models (GPT-4o-mini)</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+
+      <!-- Trigger button -->
+      <div class="ai-token-row" *ngIf="!aiResult">
+        <button mat-flat-button color="accent" (click)="runAiAnalysis()" [disabled]="aiLoading">
+          <mat-icon>auto_awesome</mat-icon>
+          {{ aiLoading ? 'Analysing…' : 'Analyse Now' }}
+        </button>
+      </div>
+      <mat-progress-bar mode="indeterminate" *ngIf="aiLoading"></mat-progress-bar>
+
+      <!-- Error -->
+      <div class="ai-error" *ngIf="aiError">
+        <mat-icon>error</mat-icon> {{ aiError }}
+      </div>
+
+      <!-- Results -->
+      <div class="ai-results" *ngIf="aiResult">
+        <!-- Risk banner -->
+        <div class="risk-banner" [class]="riskClass(aiResult.risk_level)">
+          <span class="risk-label">{{ aiResult.risk_level }} Risk</span>
+          <span class="risk-score" *ngIf="aiResult.risk_score !== null">Risk Score: {{ aiResult.risk_score }}/100</span>
+        </div>
+
+        <div class="report-meta">
+          <div class="meta-card">
+            <span class="meta-label">Urgency</span>
+            <span class="meta-chip" [class]="urgencyClass(aiResult.urgency_level)">{{ aiResult.urgency_level }}</span>
+          </div>
+          <div class="meta-card">
+            <span class="meta-label">Confidence</span>
+            <span class="meta-chip" [class]="confidenceClass(aiResult.confidence_level)">{{ aiResult.confidence_level }}</span>
+          </div>
+        </div>
+
+        <div class="ai-section executive-summary">
+          <h4><mat-icon>description</mat-icon> Executive Summary</h4>
+          <p class="ai-summary">{{ aiResult.summary }}</p>
+          <p class="confidence-reason" *ngIf="aiResult.confidence_reason">{{ aiResult.confidence_reason }}</p>
+        </div>
+
+        <div class="issues-grid" *ngIf="aiResult.top_issues.length">
+          <div class="issue-card" *ngFor="let issue of aiResult.top_issues">
+            <div class="issue-header">
+              <h4>{{ issue.title }}</h4>
+              <span class="status-chip" [class]="urgencyClass(issue.severity)">{{ issue.severity }}</span>
+            </div>
+            <p class="issue-details">{{ issue.details }}</p>
+            <p class="issue-evidence" *ngIf="issue.evidence">
+              <strong>Evidence:</strong> {{ issue.evidence }}
+            </p>
+          </div>
+        </div>
+
+        <div class="ai-section" *ngIf="aiResult.likely_causes.length">
+          <h4><mat-icon>search</mat-icon> Likely Causes</h4>
+          <div class="causes">
+            <ul>
+              <li *ngFor="let cause of aiResult.likely_causes">{{ cause }}</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ai-section next-actions" *ngIf="aiResult.recommended_next_actions.length">
+          <h4><mat-icon>assignment_turned_in</mat-icon> Recommended Next Actions</h4>
+          <div class="action-list">
+            <div class="action-card" *ngFor="let action of aiResult.recommended_next_actions">
+              <div class="action-head">
+                <strong>{{ action.action }}</strong>
+                <span class="status-chip" [class]="confidenceClass(action.priority)">{{ action.priority }}</span>
+              </div>
+              <div class="action-meta">
+                <span><mat-icon>group</mat-icon>{{ action.owner }}</span>
+                <span><mat-icon>schedule</mat-icon>{{ action.timeline }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button mat-stroked-button (click)="aiResult = null">
+          <mat-icon>refresh</mat-icon> Run Again
+        </button>
+      </div>
+
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Latest score banner -->
+  <mat-card class="score-banner" *ngIf="latestTrip">
+    <mat-card-content class="score-content">
+      <div class="score-circle" [class]="gradeClass(latestTrip.driver_grade)">
+        {{ latestTrip.driver_grade ?? 'N/A' }}
+      </div>
+      <div class="score-details">
+        <div class="score-number">{{ latestTrip.driver_score | number:'1.1-1' }}<span>/100</span></div>
+        <div class="score-label">Latest Driver Score</div>
+      </div>
+      <div class="score-stats">
+        <div class="stat"><mat-icon>emergency_heat</mat-icon><span>{{ latestTrip.hard_brakes ?? 0 }} hard brakes</span></div>
+        <div class="stat"><mat-icon>speed</mat-icon><span>{{ latestTrip.speeding_events ?? 0 }} speeding events</span></div>
+        <div class="stat"><mat-icon>bolt</mat-icon><span>{{ latestTrip.hard_accels ?? 0 }} hard accels</span></div>
+        <div class="stat"><mat-icon>autorenew</mat-icon><span>{{ latestTrip.high_rpm_events ?? 0 }} high RPM events</span></div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Trips table -->
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Trip History</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <table mat-table [dataSource]="trips" class="trips-table">
+
+        <ng-container matColumnDef="date">
+          <th mat-header-cell *matHeaderCellDef>Date</th>
+          <td mat-cell *matCellDef="let t">{{ t.started_at | date:'short' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="duration">
+          <th mat-header-cell *matHeaderCellDef>Duration</th>
+          <td mat-cell *matCellDef="let t">{{ formatDuration(t.duration_sec) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="distance">
+          <th mat-header-cell *matHeaderCellDef>Distance</th>
+          <td mat-cell *matCellDef="let t">{{ t.distance_mi | number:'1.1-1' }} mi</td>
+        </ng-container>
+
+        <ng-container matColumnDef="avg_speed">
+          <th mat-header-cell *matHeaderCellDef>Avg Speed</th>
+          <td mat-cell *matCellDef="let t">{{ t.avg_speed_mph | number:'1.0-0' }} mph</td>
+        </ng-container>
+
+        <ng-container matColumnDef="mpg">
+          <th mat-header-cell *matHeaderCellDef>MPG</th>
+          <td mat-cell *matCellDef="let t">{{ t.overall_mpg ?? 'N/A' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="score">
+          <th mat-header-cell *matHeaderCellDef>Score</th>
+          <td mat-cell *matCellDef="let t">
+            <span class="grade-badge" [class]="gradeClass(t.driver_grade)">
+              {{ t.driver_grade ?? '?' }} &nbsp; {{ t.driver_score | number:'1.0-0' }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="stress">
+          <th mat-header-cell *matHeaderCellDef>Engine Stress</th>
+          <td mat-cell *matCellDef="let t">{{ t.trip_stress_score | number:'1.0-0' }}/100</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let t">
+            <button mat-icon-button color="primary" [routerLink]="['/trips', t.id]">
+              <mat-icon>bar_chart</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="tripColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: tripColumns;"></tr>
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell" colspan="8" style="text-align:center;padding:24px;">No trips recorded yet.</td>
+        </tr>
+      </table>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Pattern chart -->
+  <mat-card class="chart-card" *ngIf="patternChartData.datasets[0].data.length">
+    <mat-card-header><mat-card-title>Average Driving Patterns</mat-card-title></mat-card-header>
+    <mat-card-content>
+      <canvas baseChart [data]="patternChartData" [options]="doughnutOptions" [type]="'doughnut'"></canvas>
+    </mat-card-content>
+  </mat-card>
+
+</div>
+
+<div *ngIf="!vehicle" style="padding:48px;text-align:center;">
+  <mat-spinner></mat-spinner>
+</div>
+

@@ -1,0 +1,57 @@
+.dashboard-container {
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.kpi-card mat-card-content {
+  text-align: center;
+  padding: 16px;
+}
+
+.kpi-icon mat-icon {
+  font-size: 36px;
+  height: 36px;
+  width: 36px;
+  color: #1976d2;
+}
+
+.kpi-value {
+  font-size: 2.4rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 8px 0 4px;
+}
+
+.kpi-label {
+  font-size: 0.85rem;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.score-good { color: #388e3c; }
+.score-avg  { color: #f57c00; }
+.score-bad  { color: #d32f2f; }
+
+.alerts-card, .chart-card, .table-card {
+  margin-bottom: 24px;
+}
+
+.fleet-table {
+  width: 100%;
+}
+
+.spacer { flex: 1; }
+
+mat-card-header {
+  display: flex;
+  align-items: center;
+}

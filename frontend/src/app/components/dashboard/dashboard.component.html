@@ -1,0 +1,115 @@
+<div class="dashboard-container">
+
+  <!-- KPI Cards Row -->
+  <div class="kpi-row" *ngIf="fleet">
+    <mat-card class="kpi-card">
+      <mat-card-content>
+        <div class="kpi-icon"><mat-icon>directions_car</mat-icon></div>
+        <div class="kpi-value">{{ fleet.total_vehicles }}</div>
+        <div class="kpi-label">Total Vehicles</div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="kpi-card">
+      <mat-card-content>
+        <div class="kpi-icon"><mat-icon>route</mat-icon></div>
+        <div class="kpi-value">{{ fleet.total_trips }}</div>
+        <div class="kpi-label">Total Trips</div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="kpi-card">
+      <mat-card-content>
+        <div class="kpi-icon"><mat-icon>speed</mat-icon></div>
+        <div class="kpi-value" [class]="scoreClass(fleet.avg_driver_score)">
+          {{ fleet.avg_driver_score ?? 'N/A' }}
+        </div>
+        <div class="kpi-label">Avg Driver Score</div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="kpi-card">
+      <mat-card-content>
+        <div class="kpi-icon"><mat-icon>social_distance</mat-icon></div>
+        <div class="kpi-value">{{ fleet.total_distance_mi | number:'1.0-0' }}</div>
+        <div class="kpi-label">Total Miles Tracked</div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Alerts -->
+  <mat-card class="alerts-card" *ngIf="fleet && fleet.alerts.length > 0">
+    <mat-card-header>
+      <mat-icon mat-card-avatar color="warn">warning</mat-icon>
+      <mat-card-title>Active Alerts</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <mat-list>
+        <mat-list-item *ngFor="let alert of fleet.alerts">
+          <mat-icon matListItemIcon color="warn">error_outline</mat-icon>
+          <span matListItemTitle>{{ alert }}</span>
+        </mat-list-item>
+      </mat-list>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Score distribution chart -->
+  <mat-card class="chart-card" *ngIf="scoreChartData.datasets[0].data.length > 0">
+    <mat-card-header>
+      <mat-card-title>Driver Score Distribution</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <canvas baseChart
+              [data]="scoreChartData"
+              [options]="barChartOptions"
+              [type]="'bar'">
+      </canvas>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Vehicles Table -->
+  <mat-card class="table-card">
+    <mat-card-header>
+      <mat-card-title>Fleet Vehicles</mat-card-title>
+      <span class="spacer"></span>
+      <button mat-raised-button color="primary" routerLink="/vehicles/new">
+        <mat-icon>add</mat-icon> Add Vehicle
+      </button>
+    </mat-card-header>
+    <mat-card-content>
+      <table mat-table [dataSource]="vehicles" class="fleet-table">
+        <ng-container matColumnDef="plate">
+          <th mat-header-cell *matHeaderCellDef>Plate</th>
+          <td mat-cell *matCellDef="let v">{{ v.plate }}</td>
+        </ng-container>
+        <ng-container matColumnDef="vehicle">
+          <th mat-header-cell *matHeaderCellDef>Vehicle</th>
+          <td mat-cell *matCellDef="let v">{{ v.year }} {{ v.make }} {{ v.model }}</td>
+        </ng-container>
+        <ng-container matColumnDef="owner">
+          <th mat-header-cell *matHeaderCellDef>Owner</th>
+          <td mat-cell *matCellDef="let v">{{ v.owner_name }}</td>
+        </ng-container>
+        <ng-container matColumnDef="policy">
+          <th mat-header-cell *matHeaderCellDef>Policy #</th>
+          <td mat-cell *matCellDef="let v">{{ v.policy_number }}</td>
+        </ng-container>
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let v">
+            <button mat-icon-button color="primary" [routerLink]="['/vehicles', v.id]">
+              <mat-icon>visibility</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell" colspan="5" style="padding: 24px; text-align:center;">
+            No vehicles registered yet.
+          </td>
+        </tr>
+      </table>
+    </mat-card-content>
+  </mat-card>
+</div>

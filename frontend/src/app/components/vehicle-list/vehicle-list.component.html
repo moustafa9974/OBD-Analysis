@@ -1,0 +1,30 @@
+<div class="vehicle-list-container">
+  <div class="header-row">
+    <h2>Fleet Management</h2>
+    <button mat-flat-button class="action-button" routerLink="/vehicles/new">
+      <mat-icon>add</mat-icon> Register Vehicle
+    </button>
+  </div>
+
+  <div class="vehicle-grid">
+    <mat-card class="vehicle-card" *ngFor="let v of vehicles" [routerLink]="['/vehicles', v.id]">
+      <mat-card-header>
+        <mat-icon mat-card-avatar>directions_car</mat-icon>
+        <mat-card-title>{{ v.plate }}</mat-card-title>
+        <mat-card-subtitle>{{ v.year }} {{ v.make }} {{ v.model }}</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <p><mat-icon class="inline-icon">person</mat-icon> {{ v.owner_name }}</p>
+        <p><mat-icon class="inline-icon">policy</mat-icon> {{ v.policy_number }}</p>
+      </mat-card-content>
+      <mat-card-actions>
+        <button mat-stroked-button class="ghost-button">View Details</button>
+      </mat-card-actions>
+    </mat-card>
+
+    <div *ngIf="vehicles.length === 0" class="empty-state">
+      <mat-icon>directions_car</mat-icon>
+      <p>No vehicles registered. <a routerLink="/vehicles/new">Add the first one.</a></p>
+    </div>
+  </div>
+</div>

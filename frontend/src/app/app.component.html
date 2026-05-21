@@ -1,0 +1,29 @@
+<header class="app-shell-header">
+  <mat-toolbar class="toolbar">
+    <a class="brand" routerLink="/dashboard" aria-label="OBD Insurance Tracker home">
+      <span class="brand-mark">
+        <mat-icon>directions_car</mat-icon>
+      </span>
+      <span class="brand-copy">
+        <strong>OBD Insurance Tracker</strong>
+        <span>Fleet intelligence and risk monitoring</span>
+      </span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary">
+      <a mat-button class="nav-link" routerLink="/dashboard" routerLinkActive="nav-link-active" [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
+      <a mat-button class="nav-link" routerLink="/vehicles" routerLinkActive="nav-link-active" [routerLinkActiveOptions]="{ exact: true }">Fleet</a>
+    </nav>
+
+    <span class="spacer"></span>
+
+    <a mat-flat-button class="action-button toolbar-cta" routerLink="/vehicles/new">
+      <mat-icon>add</mat-icon>
+      Add Vehicle
+    </a>
+  </mat-toolbar>
+</header>
+
+<main class="main-content">
+  <router-outlet></router-outlet>
+</main>

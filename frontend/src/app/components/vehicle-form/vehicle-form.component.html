@@ -1,0 +1,92 @@
+<div class="form-container">
+  <mat-card class="surface-card vehicle-card-shell">
+    <mat-card-content>
+      <section class="form-hero">
+        <div>
+          <p class="eyebrow">Fleet onboarding</p>
+          <h1>Register a vehicle with cleaner policy data</h1>
+          <p class="hero-copy">
+            Capture the core profile once, then start uploading trips and reviewing risk signals from the dashboard.
+          </p>
+        </div>
+
+        <div class="hero-note">
+          <mat-icon>verified_user</mat-icon>
+          <div>
+            <strong>Professional intake</strong>
+            <span>Plate, ownership, and policy details are grouped for faster review.</span>
+          </div>
+        </div>
+      </section>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="vehicle-form">
+        <section class="form-section">
+          <div class="section-heading">
+            <h2>Vehicle identity</h2>
+            <p>Basic details used across trip uploads, claims review, and scoring summaries.</p>
+          </div>
+
+          <div class="fields-grid fields-grid-identity">
+            <div class="field-stack field-span-2">
+              <label class="field-label" for="plate">License Plate</label>
+              <mat-form-field appearance="outline">
+                <input id="plate" matInput formControlName="plate" placeholder="ABC-1234">
+                <mat-error *ngIf="form.get('plate')?.hasError('required')">Required</mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="field-stack">
+              <label class="field-label" for="make">Make</label>
+              <mat-form-field appearance="outline">
+                <input id="make" matInput formControlName="make" placeholder="Toyota">
+              </mat-form-field>
+            </div>
+            <div class="field-stack">
+              <label class="field-label" for="model">Model</label>
+              <mat-form-field appearance="outline">
+                <input id="model" matInput formControlName="model" placeholder="Camry">
+              </mat-form-field>
+            </div>
+
+            <div class="field-stack field-year">
+              <label class="field-label" for="year">Year</label>
+              <mat-form-field appearance="outline">
+                <input id="year" matInput formControlName="year" type="number" placeholder="2022">
+              </mat-form-field>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section accent-section">
+          <div class="section-heading">
+            <h2>Policy ownership</h2>
+            <p>These fields connect the vehicle record to the insured owner and policy reference.</p>
+          </div>
+
+          <div class="fields-grid">
+            <div class="field-stack">
+              <label class="field-label" for="owner_name">Owner Name</label>
+              <mat-form-field appearance="outline">
+                <input id="owner_name" matInput formControlName="owner_name" placeholder="John Doe">
+              </mat-form-field>
+            </div>
+
+            <div class="field-stack">
+              <label class="field-label" for="policy_number">Policy Number</label>
+              <mat-form-field appearance="outline">
+                <input id="policy_number" matInput formControlName="policy_number" placeholder="POL-0001">
+              </mat-form-field>
+            </div>
+          </div>
+        </section>
+
+        <div class="form-actions">
+          <button mat-stroked-button class="ghost-button" type="button" routerLink="/vehicles">Cancel</button>
+          <button mat-flat-button class="action-button" type="submit" [disabled]="form.invalid">
+            Register Vehicle
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

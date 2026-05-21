@@ -1,0 +1,85 @@
+.trip-container {
+  padding: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.trip-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  h2 { margin: 0; }
+  .sub { margin: 4px 0 0; color: #666; font-size: 0.9rem; }
+}
+
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.kpi-card mat-card-content {
+  padding: 16px;
+  text-align: center;
+}
+.kpi-label { font-size: 0.78rem; color: #666; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+.kpi-value {
+  font-size: 1.8rem; font-weight: 700;
+  span { font-size: 0.9rem; color: #666; }
+}
+
+.score-good { color: #388e3c; }
+.score-avg  { color: #f57c00; }
+.score-bad  { color: #d32f2f; }
+
+.grade-badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-left: 6px;
+}
+.grade-a { background: #4caf50; color: white; }
+.grade-b { background: #8bc34a; color: white; }
+.grade-c { background: #ffc107; color: black; }
+.grade-d { background: #ff9800; color: white; }
+.grade-f { background: #f44336; color: white; }
+
+.events-card {
+  margin-bottom: 24px;
+}
+
+.events-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  text-align: center;
+  padding: 8px 0;
+}
+
+.event-count {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #555;
+  &.warn   { color: #f57c00; }
+  &.danger { color: #d32f2f; }
+}
+.event-label { font-size: 0.8rem; color: #888; margin-top: 4px; }
+
+.stats-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  td { padding: 8px 4px; border-bottom: 1px solid #eee; }
+  td:last-child { font-weight: 600; text-align: right; }
+}
+
+canvas { max-height: 250px; }

@@ -1,0 +1,98 @@
+<div class="trip-container" *ngIf="trip">
+  <div class="trip-header">
+    <button mat-icon-button [routerLink]="['/vehicles', trip.vehicle_id]">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div>
+      <h2>Trip Detail</h2>
+      <p class="sub">{{ trip.started_at | date:'medium' }}</p>
+    </div>
+  </div>
+
+  <!-- KPI row -->
+  <div class="kpi-row">
+    <mat-card class="kpi-card"><mat-card-content>
+      <div class="kpi-label">Driver Score</div>
+      <div class="kpi-value" [class]="scoreClass(trip.driver_score)">
+        {{ trip.driver_score | number:'1.1-1' }}
+        <span class="grade-badge" [class]="gradeClass(trip.driver_grade)">{{ trip.driver_grade }}</span>
+      </div>
+    </mat-card-content></mat-card>
+
+    <mat-card class="kpi-card"><mat-card-content>
+      <div class="kpi-label">Distance</div>
+      <div class="kpi-value">{{ trip.distance_mi | number:'1.1-1' }} <span>mi</span></div>
+    </mat-card-content></mat-card>
+
+    <mat-card class="kpi-card"><mat-card-content>
+      <div class="kpi-label">Duration</div>
+      <div class="kpi-value">{{ formatDuration(trip.duration_sec) }}</div>
+    </mat-card-content></mat-card>
+
+    <mat-card class="kpi-card"><mat-card-content>
+      <div class="kpi-label">Overall MPG</div>
+      <div class="kpi-value">{{ trip.overall_mpg ?? 'N/A' }}</div>
+    </mat-card-content></mat-card>
+
+    <mat-card class="kpi-card"><mat-card-content>
+      <div class="kpi-label">Max Speed</div>
+      <div class="kpi-value">{{ trip.max_speed_mph | number:'1.0-0' }} <span>mph</span></div>
+    </mat-card-content></mat-card>
+
+    <mat-card class="kpi-card"><mat-card-content>
+      <div class="kpi-label">Engine Stress</div>
+      <div class="kpi-value">{{ trip.trip_stress_score | number:'1.0-0' }}<span>/100</span></div>
+    </mat-card-content></mat-card>
+  </div>
+
+  <!-- Events breakdown -->
+  <mat-card class="events-card">
+    <mat-card-header><mat-card-title>Safety Events</mat-card-title></mat-card-header>
+    <mat-card-content>
+      <div class="events-grid">
+        <div class="event-item">
+          <div class="event-count warn">{{ trip.hard_brakes ?? 0 }}</div>
+          <div class="event-label">Hard Brakes</div>
+        </div>
+        <div class="event-item">
+          <div class="event-count warn">{{ trip.hard_accels ?? 0 }}</div>
+          <div class="event-label">Hard Accels</div>
+        </div>
+        <div class="event-item">
+          <div class="event-count" [class.danger]="(trip.speeding_events ?? 0) > 0">{{ trip.speeding_events ?? 0 }}</div>
+          <div class="event-label">Speeding Events</div>
+        </div>
+        <div class="event-item">
+          <div class="event-count">{{ trip.high_rpm_events ?? 0 }}</div>
+          <div class="event-label">High RPM Events</div>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Two-column stats -->
+  <div class="stats-row">
+    <mat-card>
+      <mat-card-header><mat-card-title>Engine Stats</mat-card-title></mat-card-header>
+      <mat-card-content>
+        <table class="stats-table">
+          <tr><td>Avg RPM</td><td>{{ trip.avg_rpm | number:'1.0-0' }}</td></tr>
+          <tr><td>Max RPM</td><td>{{ trip.max_rpm | number:'1.0-0' }}</td></tr>
+          <tr><td>Max Coolant Temp</td><td>{{ trip.max_temp_f | number:'1.0-0' }}°F</td></tr>
+          <tr><td>Fuel Used</td><td>{{ trip.fuel_used_gal | number:'1.3-3' }} gal</td></tr>
+          <tr><td>Trip Stress Score</td><td>{{ trip.trip_stress_score | number:'1.1-1' }}/100</td></tr>
+        </table>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-header><mat-card-title>Driving Patterns</mat-card-title></mat-card-header>
+      <mat-card-content>
+        <canvas baseChart [data]="patternChartData" [options]="doughnutOptions" [type]="'doughnut'"></canvas>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+</div>
+
+<div *ngIf="!trip" style="padding:48px;text-align:center;"><mat-spinner></mat-spinner></div>
